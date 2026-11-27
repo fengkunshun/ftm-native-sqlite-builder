@@ -1,0 +1,15 @@
+{
+  "name": "ftm-native-sqlite-build",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Build better-sqlite3 for Electron 22 / Windows x64",
+  "scripts": {
+    "build": "electron-rebuild -f -w better-sqlite3 -v 22.3.27"
+  },
+  "dependencies": {
+    "better-sqlite3": "11.10.0"
+  },
+  "devDependencies": {
+    "electron-rebuild": "3.2.9"
+  }
+}
