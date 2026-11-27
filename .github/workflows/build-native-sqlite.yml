@@ -1,0 +1,51 @@
+name: Build better-sqlite3 for Electron 22 (Windows x64)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'native-build/**'
+      - '.github/workflows/build-native-sqlite.yml'
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 16
+        uses: actions/setup-node@v4
+        with:
+          node-version: '16'
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        working-directory: native-build
+        shell: cmd
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+
+      - name: Verify native module
+        working-directory: native-build
+        shell: cmd
+        run: |
+          if not exist node_modules\better-sqlite3\build\Release\better_sqlite3.node (
+            echo Native module not found
+            exit /b 1
+          )
+          dir node_modules\better-sqlite3\build\Release
+
+      - name: Upload native module
+        uses: actions/upload-artifact@v4
+        with:
+          name: better-sqlite3-electron22-win32-x64
+          path: native-build/node_modules/better-sqlite3/build/Release/better_sqlite3.node
+          if-no-files-found: error
